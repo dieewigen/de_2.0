@@ -37,6 +37,68 @@ Müssen die cronjobs entsprechend den Ticks getimed werden?
 
 
 
+## Docker Setup
+
+Alternativ zur manuellen Installation läuft jeder Server als Docker-Compose-Projekt (PHP 8.4 mit Apache, MariaDB, Cronjobs für die Ticks). Die Projekte liegen in `docker/sde`, `docker/rde` und `docker/xde`.
+
+Voraussetzung: Docker mit Docker Compose.
+
+### Schritt 1: Netzwerk anlegen (einmalig)
+```bash
+docker network create app-network
+```
+
+### Schritt 2: Konfiguration anlegen
+Die Dateien `.env` (Datenbank-Zugang) und `.web.env` (Umgebungsvariablen des Spiels) sind geheim, stehen in der `.gitignore` und sind nicht im Repository. Als Vorlage dienen die Sample-Dateien im jeweiligen Ordner:
+```bash
+cd docker/sde
+cp .env.sample .env
+cp .web.env.sample .web.env
+```
+Danach die Werte in beiden Dateien setzen. Die Zugangsdaten müssen in `.env` und `.web.env` zusammenpassen. Leere Werte in `.web.env` lassen den Default aus `html/inc/env.inc.php` bzw. `html/inc/sv.inc.php` gelten.
+
+### Schritt 3: Composer-Abhängigkeiten installieren
+```bash
+cd html
+composer install
+```
+
+### Schritt 4: Container bauen und starten
+```bash
+cd docker/sde
+docker compose up -d --build
+```
+Der Server ist danach unter `http://localhost:9081` erreichbar (Port siehe `docker-compose.yaml` des Servers). Die Datenbank ist nur lokal über `127.0.0.1:3311` erreichbar.
+
+### Öffentlicher Zugriff (Reverse Proxy / SSL)
+Ein Loadbalancer bzw. Reverse Proxy für den öffentlichen Zugriff mit SSL-Terminierung ist nicht enthalten und muss separat eingerichtet werden. Ohne ihn ist der Server nur über den lokalen Port erreichbar (z. B. `http://localhost:9081`).
+
+Die Ports der Container müssen per Firewall abgesichert sein, damit sie nicht ungeschützt und ohne HTTPS aus dem Internet erreichbar sind. Von außen soll nur der Reverse Proxy erreichbar sein. In der `.web.env` sollte `SV_SERVER_URL` auf die öffentliche HTTPS-Adresse des Servers zeigen (z. B. `https://sde.die-ewigen.com`).
+
+### Schritt 5: Datenbank einspielen
+`database/de.sql` und danach die Dateien aus `database/updates/` in den Datenbank-Container importieren (Werte aus `.env`):
+```bash
+docker exec -i sde_database_server mariadb -u root -p<DB_ROOT_PASSWORD> <DB_NAME> < database/de.sql
+```
+
+### Schritt 6: NPC-Accounts generieren
+```bash
+docker exec sde_php_app php ki/generiereaccounts.php
+```
+
+### Ticks
+Im Web-Container laufen die Cronjobs (`docker/<server>/crontab`) und rufen minütlich die Tickscripts auf. Die Logs liegen im Container unter `/var/log/cron_kt_wt.log`.
+
+### Nützliche Befehle
+```bash
+docker compose logs -f          # Logs ansehen
+docker compose down             # Container stoppen
+docker compose down -v          # Container stoppen und Datenbank löschen
+```
+
+### Weitere Server
+`rde` und `xde` werden genauso gestartet, jeweils im eigenen Ordner mit eigener `.env` und `.web.env`. Die Container heißen `<server>_php_app` und `<server>_database_server`.
+
 ## Verschiedene Server 
 
 Jeder Server muss mit der beschrieben Prozedur angelegt werden. Also erst DBs für Server erstellen, Parameter in PHP scripten einstellen, accs anlegen, cronjobs starten
