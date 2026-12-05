@@ -194,7 +194,7 @@ if (isset($_REQUEST['loginkey']) && $_REQUEST['loginkey'] != '') {
             $_SESSION['ums_user_id'] = $_SESSION['ums_user_id'];
             $_SESSION['ums_nic'] = $ums_nic;
             $_SESSION['ums_spielername'] = $_SESSION['ums_spielername'];
-            $_SESSION['ums_user_ip'] = $_SERVER['REMOTE_ADDR'];
+            $_SESSION['ums_user_ip'] = getClientIp();
 
             $_SESSION['ums_servid'] = $ums_servid;
             $_SESSION['ums_zeitstempel'] = $ums_zeitstempel;
@@ -258,10 +258,9 @@ if (isset($_REQUEST['loginkey']) && $_REQUEST['loginkey'] != '') {
             //bei aktiv beobachteten Usern (observation_stat = 1) wird die IP unmaskiert gespeichert
             $db_observation = mysqli_execute_query($GLOBALS['dbi'], "SELECT observation_stat FROM de_user_info WHERE user_id=?", [$_SESSION['ums_user_id']]);
             $row_observation = mysqli_fetch_array($db_observation);
-            $ip_adresse = $_SERVER['REMOTE_ADDR'];
+            $ip_adresse = getClientIp();
             if (!$row_observation || $row_observation['observation_stat'] != 1) {
-                $parts = explode(".", $ip_adresse);
-                $ip_adresse = $parts[0].'.x.'.($parts[2] ?? '?').'.'.($parts[3] ?? '?'); //IP anonymisieren, damit nicht jeder die IP sieht
+                $ip_adresse = anonymizeIp($ip_adresse); //IP anonymisieren, damit nicht jeder die IP sieht
             }
             mysqli_execute_query($GLOBALS['dbi'], "UPDATE de_login SET last_login=NOW(), last_ip=?, logins=logins+1, inaktmail = 0, delmode = 0 WHERE user_id=?", [$ip_adresse, $_SESSION['ums_user_id']]);
             $loginhelpstr = $_COOKIE["loginhelp"];

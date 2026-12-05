@@ -3,6 +3,59 @@ ob_start();
 include_once "inc/env.inc.php";
 ignore_user_abort(true);
 
+function getClientIp(): string
+{
+    // REMOTE_ADDR kann fehlen, leer oder kein String sein
+    $rawRemote = $_SERVER['REMOTE_ADDR'] ?? '';
+    $remoteAddr = is_string($rawRemote) ? trim($rawRemote) : '';
+    $validRemote = $remoteAddr !== '' && filter_var($remoteAddr, FILTER_VALIDATE_IP) !== false;
+
+    // Nur bei privater REMOTE_ADDR auf HTTP_X_FORWARDED_FOR prüfen
+    $isPrivateRemote = $validRemote
+        && filter_var($remoteAddr, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE) === false;
+
+    $rawForwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+    $forwardedHeader = is_string($rawForwarded) ? trim($rawForwarded) : '';
+
+    if ($isPrivateRemote && $forwardedHeader !== '') {
+        foreach (explode(',', $forwardedHeader) as $candidate) {
+            $candidate = trim($candidate);
+            if ($candidate !== '' && filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
+                return $candidate;
+            }
+        }
+    }
+
+    return $validRemote ? $remoteAddr : '0.0.0.0';
+}
+
+function anonymizeIp(string $ip): string
+{
+    $ip = trim($ip);
+    if ($ip === '') {
+        return 'unbekannt';
+    }
+
+    // IPv4 anonymisieren
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+        $parts = explode('.', $ip);
+        if (count($parts) === 4) {
+            return $parts[0] . '.x.' . $parts[2] . '.x';
+        }
+    }
+
+    // IPv6 anonymisieren
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
+        $parts = explode(':', $ip);
+        if (count($parts) >= 2) {
+            $visible = array_slice($parts, 0, min(3, count($parts)));
+            return implode(':', $visible) . '::x';
+        }
+    }
+
+    return 'unbekannt';
+}
+
 // Remove old mysql wrapper - using direct MySQLi connections
 
 $GLOBALS['dbi'] = mysqli_connect($GLOBALS['env_db_dieewigen_host'], $GLOBALS['env_db_dieewigen_user'], $GLOBALS['env_db_dieewigen_password'], $GLOBALS['env_db_dieewigen_database']) or die("B: Keine Verbindung zur Datenbank möglich.");
@@ -51,9 +104,8 @@ if (isset($_SESSION)) {
 */
 
 if (isset($_SESSION['ums_user_id']) && $_SESSION['ums_user_id'] > 0) {
-    $ip = $_SERVER['REMOTE_ADDR'];
-    $parts = explode(".", $ip);
-    $ip = $parts[0].'.x.'.($parts[2] ?? '?').'.'.($parts[3] ?? '?'); //IP anonymisieren, damit nicht jeder die IP sieht
+    $ip = getClientIp();
+    $ip = anonymizeIp($ip); //IP anonymisieren, damit nicht jeder die IP sieht
 
     $_SESSION['ums_user_id'] = $_SESSION['ums_user_id'];
 
