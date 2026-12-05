@@ -73,7 +73,7 @@ Der Server ist danach unter `http://localhost:9081` erreichbar (Port siehe `dock
 ### Öffentlicher Zugriff (Reverse Proxy / SSL)
 Ein Loadbalancer bzw. Reverse Proxy für den öffentlichen Zugriff mit SSL-Terminierung ist nicht enthalten und muss separat eingerichtet werden. Ohne ihn ist der Server nur über den lokalen Port erreichbar (z. B. `http://localhost:9081`).
 
-Die Ports der Container müssen per Firewall abgesichert sein, damit sie nicht ungeschützt und ohne HTTPS aus dem Internet erreichbar sind. Von außen soll nur der Reverse Proxy erreichbar sein. In der `.web.env` sollte `SV_SERVER_URL` auf die öffentliche HTTPS-Adresse des Servers zeigen (z. B. `https://sde.die-ewigen.com`).
+In der `.web.env` sollte `SV_SERVER_URL` auf die öffentliche HTTPS-Adresse des Servers zeigen (z. B. `https://sde.die-ewigen.com`).
 
 ### Schritt 5: Datenbank einspielen
 `database/de.sql` und danach die Dateien aus `database/updates/` in den Datenbank-Container importieren (Werte aus `.env`):
@@ -92,18 +92,23 @@ Im Web-Container laufen die Cronjobs (`docker/<server>/crontab`) und rufen minü
 ### Nützliche Befehle
 ```bash
 docker compose logs -f          # Logs ansehen
-docker compose down             # Container stoppen
-docker compose down -v          # Container stoppen und Datenbank löschen
+docker compose down             # Container stoppen, MariaDB-Datenbank und Webserver fahren runter, Daten bleiben erhalten
+docker compose up -d --build  # Container neu bauen und starten, aktualisiert mariaDB-Image und php-Image, Datenbank bleibt erhalten
+docker exec -it sde_php_app bash  # Shell im Web-Container öffnen
+docker exec -it sde_database_server mariadb -u root -p<DB_ROOT_PASSWORD <DB_NAME>  # MySQL/MariaDB-Shell im DB-Container öffnen
+docker exec -it sde_php_app php tickler/kt_tick.php  # Kampf-Tick manuell ausführen
+docker exec -it sde_php_app php tickler/wt_tick.php  # War-Tick manuell ausführen
+docker exec -it sde_php_app php tickler/cronjob.php  # Alle Cronjobs manuell ausführen
+
+# docker compose down -v          # Container stoppen und Datenbank löschen, Daten wipe !!!
 ```
 
 ### Weitere Server
 `rde` und `xde` werden genauso gestartet, jeweils im eigenen Ordner mit eigener `.env` und `.web.env`. Die Container heißen `<server>_php_app` und `<server>_database_server`.
+Um separate Serverversionen zu betreiben, muss das Repository mehrfach geklont werden, z. B. in `de_2.0_sde`, `de_2.0_rde`, `de_2.0_xde`.
+Bei gleichen Serverversionen, kann das Repository einmal geklont werden und die Docker-Container in verschiedenen Ordnern gestartet werden, z. B. `docker/sde`, `docker/rde`, `docker/xde`.
 
-## Verschiedene Server 
-
-Jeder Server muss mit der beschrieben Prozedur angelegt werden. Also erst DBs für Server erstellen, Parameter in PHP scripten einstellen, accs anlegen, cronjobs starten
-
-
+Jeder Server muss mit der beschriebenen Prozedur angelegt werden.
 
 ## Runden Reset
 Man kann sich an tickler/wt_auto_reset.php orientieren
