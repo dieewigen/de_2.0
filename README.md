@@ -86,8 +86,12 @@ docker exec -i sde_database_server mariadb -u root -p<DB_ROOT_PASSWORD> <DB_NAME
 docker exec sde_php_app php ki/generiereaccounts.php
 ```
 
+## Schritt 7: Botschutz einrichten
+Wähle 1-10 Schriftarten aus und kopiere sie mit einer leeren index.html nach `html/fonts/`. Die Schriftarten müssen TrueType (`.ttf`) sein.
+
 ### Ticks
-Im Web-Container laufen die Cronjobs (`docker/<server>/crontab`) und rufen minütlich die Tickscripts auf. Die Logs liegen im Container unter `/var/log/cron_kt_wt.log`.
+Im Web-Container laufen die Cronjobs (`docker/<server>/crontab`) und rufen minütlich die Tickscripts auf. 
+Die logs liegen im container unter `/var/log/`.
 
 ### Nützliche Befehle
 ```bash
