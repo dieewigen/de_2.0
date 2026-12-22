@@ -14,6 +14,7 @@ services:
       - /var/log/rde:/var/log/de
       - /var/log/rde_cron:/var/log/cron
       - /opt/de_det_tool:/etc/apache2/de
+      - ./custom-php.ini:/usr/local/etc/php/conf.d/custom-php.ini
     env_file:
       - .web.env
     environment:
