@@ -13,6 +13,7 @@ services:
       - ../../html:/var/www/html
       - /var/log/xde:/var/log
       - /var/log/xde_cron:/var/log/cron
+      - /opt/de_det_tool:/etc/apache2/de
     env_file:
       - .web.env
     environment:

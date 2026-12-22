@@ -1,5 +1,5 @@
 AuthName "Admin Area"
 AuthType Basic
-AuthUserFile "d:/htdocs/de/.htpasswd" 
+AuthUserFile "/etc/apache2/de/.htpasswd"
 require valid-user
 
