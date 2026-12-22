@@ -1,4 +1,5 @@
 * * * * * root . /etc/container.env && sh /var/www/html/tickler/kt_wt.sh >> /var/log/cron/cron_kt_wt.log 2>&1
+#* * * * * root . /etc/container.env && sh /var/www/html/tickler/kt_wt_ki.sh >> /var/log/cron/cron_kt_wt_ki.log 2>&1
 */10 * * * * root . /etc/container.env && sh /var/www/html/tickler/register.sh >> /var/log/cron/cron_reg.log 2>&1
 */30 * * * * root . /etc/container.env && sh /var/www/html/cron/lscron.sh >> /var/log/cron/cron_login.log 2>&1
 0 1 * * * root find /var/log/de -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} + >> /var/log/cron_cleanup.log 2>&1
