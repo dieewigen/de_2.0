@@ -11,7 +11,7 @@ services:
       - "127.0.0.1:9082:80"
     volumes:
       - ../../html:/var/www/html
-      - /var/log/xde:/var/log
+      - /var/log/xde:/var/log/de
       - /var/log/xde_cron:/var/log/cron
       - /opt/de_det_tool:/etc/apache2/de
     env_file:
