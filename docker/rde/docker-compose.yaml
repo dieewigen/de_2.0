@@ -11,6 +11,8 @@ services:
       - "127.0.0.1:9083:80"
     volumes:
       - ../../html:/var/www/html
+      - /var/log/rde:/var/log/de
+      - /var/log/rde_cron:/var/log/cron
     env_file:
       - .web.env
     environment:

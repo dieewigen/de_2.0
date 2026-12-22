@@ -1,5 +1,9 @@
 cd /var/www/html/tickler/
-php kt.php > /var/log/de/kt_`date "+%Y_%m%d_%H%M"`.txt
-php wt.php > /var/log/de/wt_`date "+%Y_%m%d_%H%M"`.txt
-php ki_rptick.php > /var/log/de/ki_rp_`date "+%Y_%m%d_%H%M"`.txt
-php ki_tick.php > /var/log/de/ki_`date "+%Y_%m%d_%H%M"`.txt
+
+day=$(date "+%Y_%m%d")
+ts=$(date "+%Y_%m%d_%H%M")
+mkdir -p "/var/log/de/$day"
+php kt.php        > "/var/log/de/$day/kt_${ts}.txt"
+php wt.php        > "/var/log/de/$day/wt_${ts}.txt"
+php ki_rptick.php > "/var/log/de/$day/ki_rp_${ts}.txt"
+php ki_tick.php   > "/var/log/de/$day/ki_${ts}.txt"
