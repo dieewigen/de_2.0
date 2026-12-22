@@ -9,7 +9,7 @@ include "croninfo.inc.php";
 // meldungen schicken
 //
 ///////////////////////////////////////////////////////////////////////////////
-$directory=str_replace("\\\\","/",$HTTP_SERVER_VARS["SCRIPT_FILENAME"]);
+$directory = dirname(str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME'] ?? ''));
 $directory=str_replace("/ki/rptick.php","/",$directory);
 if ($directory=='')$directory='../';
 $directory="../";
