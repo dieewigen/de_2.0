@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y \
 
 # nginx verdraengt Apache/mod_php: Site-Konfiguration und Logs auf stdout/stderr (docker logs)
 COPY nginx.conf /etc/nginx/sites-available/default
-COPY php-fastcgi.conf /etc/nginx/php-fastcgi.
+COPY php-fastcgi.conf /etc/nginx/php-fastcgi.conf
 COPY error.html /usr/share/nginx/errors/error.html
 RUN ln -sf /dev/stdout /var/log/nginx/access.log \
     && ln -sf /dev/stderr /var/log/nginx/error.log
