@@ -39,7 +39,7 @@ Müssen die cronjobs entsprechend den Ticks getimed werden?
 
 ## Docker Setup
 
-Alternativ zur manuellen Installation läuft jeder Server als Docker-Compose-Projekt (PHP 8.4 mit Apache, MariaDB, Cronjobs für die Ticks). Die Projekte liegen in `docker/sde`, `docker/rde` und `docker/xde`.
+Alternativ zur manuellen Installation läuft jeder Server als Docker-Compose-Projekt (PHP-FPM 8.4 mit nginx fast-cgi, MariaDB, Cronjobs für die Ticks). Die Projekte liegen in `docker/sde`, `docker/rde` und `docker/xde`.
 
 Voraussetzung: Docker mit Docker Compose.
 
