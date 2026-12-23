@@ -122,6 +122,14 @@ img { max-width: 100%; }
     font-size: 12px;
 }
 
+.sidebar-versions {
+    padding: 8px 16px 12px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+}
+
 .main {
     padding: 18px 22px 30px;
     min-width: 0;
