@@ -1,16 +1,23 @@
-FROM php:8.4-apache
+FROM php:8.4-fpm
 
-# Install system dependencies, MySQL extensions, and cron
+# Install system dependencies, MySQL extensions, cron and nginx
 RUN apt-get update && apt-get install -y \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
     cron \
+    nginx \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) gd pdo_mysql mysqli
 
-# Enable Apache modules
-RUN a2enmod rewrite
+# nginx verdraengt Apache/mod_php: Site-Konfiguration und Logs auf stdout/stderr (docker logs)
+COPY nginx.conf /etc/nginx/sites-available/default
+COPY php-fastcgi.conf /etc/nginx/php-fastcgi.conf
+RUN ln -sf /dev/stdout /var/log/nginx/access.log \
+    && ln -sf /dev/stderr /var/log/nginx/error.log
+
+# php-fpm-Workers muessen die Container-Umgebung sehen (ENV_*-Variablen via EnvLoader::getenv)
+RUN printf '[www]\nclear_env = no\n' > /usr/local/etc/php-fpm.d/zz-env.conf
 
 # Copy cron configuration
 COPY crontab /etc/cron.d/php-cron

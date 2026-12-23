@@ -8,5 +8,9 @@ chmod 600 /etc/container.env
 # Start the cron service
 service cron start
 
-# Run the original Apache foreground command provided by the PHP image
-apache2-foreground
+# nginx als Daemon, Config-Check vorher damit Fehler sofort sichtbar sind
+nginx -t || exit 1
+nginx
+
+# php-fpm bleibt im Vordergrund (daemonize = no im Image)
+exec php-fpm
